@@ -1,0 +1,8 @@
+numpy
+pandas
+pyarrow
+numba
+pytz
+pyyaml
+pytest
+duckdb

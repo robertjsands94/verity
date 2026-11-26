@@ -1,0 +1,127 @@
+# Contract facts and named cost profiles. R1c makes this the only place a
+# contract number may live; R7 makes commission and slippage mandatory at every
+# call site. A named profile is not a default: `costs='costed'` still says which
+# costs, out loud, in the strategy file.
+#
+# There is deliberately no profile named 'default'. A run must name the cost
+# model it ran under, and 'zero' has to be typed to be used.
+NQ:
+  point_value: 20.0
+  tick: 0.25
+  margin: 1000.0
+  costs:
+    # NinjaTrader, HIGH side of the range: $1.29/side commission on the
+    # month-to-month plan plus ~$1.33/side CME + NFA exchange fees = $2.62 per
+    # side, $5.24 round turn. The high side on purpose -- a cheaper plan makes
+    # a surviving strategy look better, never worse, so this is the
+    # conservative direction to be wrong in.
+    #
+    # Slippage 0.50 = TWO ticks per side. Paid on entry, on stop exits and on
+    # session exits, because all three are market orders. NOT paid on target
+    # exits: a target is a limit order and fills at its price or not at all.
+    # 4 ticks = 1.00 point per side. A stop on NQ triggers INTO a fast move,
+    # which is exactly when the book is thin, so a stop fill is not the 1-tick
+    # spread you see when the market is quiet. One point is the realistic
+    # average for stop and session fills.
+    costed:
+      commission: 5.24
+      slippage: 1.00
+
+    # A cheaper NinjaTrader plan (lifetime licence, ~$0.85/side + fees) with
+    # one tick of slippage. Kept so a strategy can be tested against the fee
+    # schedule you might actually negotiate, rather than only the worst one.
+    # Optimistic: cheap plan, 1 tick. An upper bound on what good execution
+    # could buy you -- NOT a scenario to select on.
+    costed_low:
+      commission: 4.36
+      slippage: 0.25
+
+    # Stress: 8 ticks = 2.00 points per side. If a strategy survives this it
+    # is not a bet on execution quality. This is the one to select on.
+    costed_stress:
+      commission: 5.24
+      slippage: 2.00
+
+    # Frictionless. NOT A RESULT -- an upper bound used to size what costs eat.
+    # A strategy that is profitable here and not under `costed` is a strategy
+    # that pays its edge to the broker.
+    zero:
+      commission: 0.0
+      slippage: 0.0
+
+# Micro E-mini Nasdaq (2026-10-07): 1/10 of NQ, same bars and same book, so
+# slippage is the SAME in points as NQ. Commission is the user's stated
+# all-in $1.24 round turn. Used for percent-of-equity sizing, where whole NQ
+# contracts are too coarse at a $100k account.
+MNQ:
+  point_value: 2.0
+  tick: 0.25
+  margin: 100.0
+  costs:
+    costed:
+      commission: 1.24
+      slippage: 1.00
+    costed_stress:
+      commission: 1.24
+      slippage: 2.00
+    zero:
+      commission: 0.0
+      slippage: 0.0
+
+# A51 (2026-09-30): three more CME Globex contracts, for cross-market tests.
+# Same 17:00-18:00 ET halt as NQ. SLIPPAGE is matched to NQ's in VOLATILITY,
+# not in ticks: NQ's costed 4 ticks is 0.16 x its median 1-minute ATR (6.28
+# pts, IS). A flat 4 ticks would be 0.78 ATR on ES and 1.1 ATR on CL --
+# several times harsher. Each market takes the smallest whole number of ticks
+# at or above 0.16 ATR (costed), doubled for stress:
+#   ES  ATR 1.29  -> 1 tick (0.19 ATR), stress 2
+#   CL  ATR 0.035 -> 1 tick (0.29 ATR), stress 2
+#   GC  ATR 0.95  -> 2 ticks (0.21 ATR), stress 4
+# COMMISSION is the real dollar cost, a conservative $6.00 round turn
+# (NinjaTrader plus CME/NFA fees run about $5.3-5.7). In ATR terms it weighs
+# far more on CL (17% of one ATR) and ES (9%) than on NQ (4%), and that
+# difference is real. Margin is carried for symmetry; nothing reads it.
+ES:
+  point_value: 50.0
+  tick: 0.25
+  margin: 1000.0
+  costs:
+    costed:        {commission: 6.00, slippage: 0.25}
+    costed_stress: {commission: 6.00, slippage: 0.50}
+    zero:          {commission: 0.0, slippage: 0.0}
+ES4:
+  # A70: ES quoted in quarter-points (prices x4). 1 ES4 pt = 1 ES tick = $12.50.
+  # Lets every NQ-sized point parameter apply to ES at x0.25. Costs = ES profile x4 pts.
+  point_value: 12.5
+  tick: 1.0
+  margin: 1000.0
+  costs:
+    costed:        {commission: 6.00, slippage: 1.00}
+    costed_stress: {commission: 6.00, slippage: 2.00}
+    zero:          {commission: 0.0, slippage: 0.0}
+CL:
+  point_value: 1000.0
+  tick: 0.01
+  margin: 1000.0
+  costs:
+    costed:        {commission: 6.00, slippage: 0.01}
+    costed_stress: {commission: 6.00, slippage: 0.02}
+    zero:          {commission: 0.0, slippage: 0.0}
+GC:
+  point_value: 100.0
+  tick: 0.10
+  margin: 1000.0
+  costs:
+    costed:        {commission: 6.00, slippage: 0.20}
+    costed_stress: {commission: 6.00, slippage: 0.40}
+    zero:          {commission: 0.0, slippage: 0.0}
+YM:
+  # A76: YM in its own points ($5/pt, 1-pt tick). YM 1m range ~1.2x NQ in points (IS), so NQ point
+  # parameters apply unchanged (slightly tighter in volatility terms). Commission as NQ (CBOT, same plan).
+  point_value: 5.0
+  tick: 1.0
+  margin: 1000.0
+  costs:
+    costed:        {commission: 5.24, slippage: 1.00}
+    costed_stress: {commission: 5.24, slippage: 2.00}
+    zero:          {commission: 0.0, slippage: 0.0}
