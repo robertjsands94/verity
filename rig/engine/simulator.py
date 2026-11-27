@@ -17,9 +17,9 @@ trade_dtype = np.dtype([
 ])
 
 # tie_resolution: which side wins a bar where the stop AND the target are both
-# touched. SPEC 5 says the stop, always. Passing TIE_TARGET does not amend SPEC
-# 5 -- it runs the counterfactual, so the cost of the assumption can be
-# measured instead of assumed away. Numeric because this is an njit kernel;
+# touched. SPEC 5 (since A55) is NT8's Standard fill order, TIE_NT8, and that is
+# the only value backtest.py passes. TIE_STOP and TIE_TARGET are kernel-level
+# alternatives kept for engine tests; no public entry point can select them. Numeric because this is an njit kernel;
 # engine/backtest.py owns the 'stop'/'target' spelling.
 TIE_STOP = 0
 TIE_TARGET = 1
@@ -464,8 +464,8 @@ def run_simulation(open_arr, high_arr, low_arr, close_arr, signal_arr, session_e
                         hit_target = leg_has_target and h >= leg_target[k] + tick_size
                     else:
                         hit_target = leg_has_target and l <= leg_target[k] - tick_size
-                    # SPEC 5, per contract: a bar touching both is a stop at
-                    # TIE_STOP. tie_resolution is read here and nowhere else.
+                    # SPEC 5 (A55), per contract: a bar touching both is walked
+                    # in NT8's order. tie_resolution is read here and nowhere else.
                     if hit_stop and hit_target:
                         stop_wins = tie_resolution == TIE_STOP
                         if tie_resolution == TIE_NT8:

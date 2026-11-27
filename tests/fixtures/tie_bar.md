@@ -5,9 +5,11 @@ arithmetic from SPEC.md, for a five-bar series written so that exactly one bar
 is a SPEC 5 tie.
 
 A tie is a bar on which the stop AND the target are both touched. 1-minute OHLC
-cannot say which came first, and SPEC 5 settles it as **policy**: the tie is a
-LOSS, always. It is not a parameter and there is no run that resolves it the
-other way.
+cannot say which came first, and SPEC 5 settles it as **policy**: since A55 the
+bar is walked in NinjaTrader 8's Standard fill order (open, then the extreme
+nearer the open, then the other). Here the low is 32 points from the open and
+the high 103, so the stop is reached first and the tie is a LOSS. It is not a
+parameter and there is no run that resolves it the other way.
 
 Both rows are kept in the TRADES table below anyway. The `stop` row is what the
 engine must produce; the `target` row is the arithmetic of the outcome SPEC 5

@@ -1,6 +1,7 @@
 """The engine against the hand arithmetic in tests/fixtures/tie_bar.md.
 
-One tied bar. SPEC 5 makes it a LOSS -- policy, not a parameter -- so the
+One tied bar. SPEC 5 (A55) walks it in NT8's order: its low is nearer the open,
+so the stop is reached first and the bar is a LOSS -- policy, not a parameter -- so the
 `stop` row of the fixture's TRADES table is the only outcome the engine may
 produce. The `target` row is kept in the markdown as the arithmetic of the
 outcome SPEC 5 refuses, and this file asserts the engine does NOT produce it.
@@ -146,7 +147,7 @@ def test_the_tie_is_a_loss_and_not_the_target(md, params, frame):
 
     t = _run(frame, params)['OOS1'].trades[0]
     assert int(t['exit_reason']) == 2, "the tied bar did not exit as a stop"
-    assert float(t['pnl_dollars']) < 0, "SPEC 5: a tie is a loss"
+    assert float(t['pnl_dollars']) < 0, "SPEC 5: this tie reaches the stop first"
     assert float(t['pnl_dollars']) != float(rows['target']['pnl_dollars'])
 
 

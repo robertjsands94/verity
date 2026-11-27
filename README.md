@@ -16,7 +16,7 @@ Most retail backtests lie, and almost always in the trader's favour. They use fu
 | **One code path.** Every trade comes from `simulate()` + `assemble()`, and only `rig/engine/backtest.py` calls the kernel | `rig/guard.py` (R13a) |
 | **Three periods, always** (in-sample, OOS1, OOS2), with dates defined in one file | `rig/periods.py`, `test_period_integrity.py` |
 | **Holdouts are single-use.** Opening one needs a written hypothesis and writes a ledger entry first | `rig/runner.py`, `test_front_door.py` |
-| **Ties are losses.** When the stop and the target are hit on the same bar, the stop wins | `test_tie_policy.py`, `test_tie_fixture.py` |
+| **Same-bar ties follow NinjaTrader 8.** When the stop and the target are both hit on one bar, the bar is walked open → nearer extreme → farther extreme, and the side reached first fills (SPEC 5, A55). One fixed rule, not a parameter | `test_tie_nt8.py`, `test_tie_policy.py`, `test_tie_fixture.py` |
 | **Costs are never defaulted.** Commission and slippage must be declared | `rig/strategy.py`, guard R7 |
 | **DST-correct sessions** that end before the 17:00 ET halt | `test_session_model.py` |
 | **9 trade-level checks** on every period of every run | `rig/checks.py` |
@@ -39,7 +39,7 @@ Most retail backtests lie, and almost always in the trader's favour. They use fu
 pip install -r requirements.txt
 python3 -m tests.truth     # 14 hand-checkable cases: gaps through stops, same-bar ties,
                            # long and short P&L, no lookahead, determinism, invariants
-python3 -m pytest tests    # 66 tests
+python3 -m pytest tests    # 71 tests
 ```
 
 Both run on synthetic bars, so no market data is needed:

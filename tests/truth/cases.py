@@ -8,7 +8,7 @@ engine is driven through its production entry point, run_backtest.
 Engine facts these literals rest on (SPEC.md): entry at the NEXT bar's open
 +/- slippage (2); the entry bar is read by its high/low (3); a target fills
 at its limit only one tick THROUGH it (4a); a bar reaching both stop and
-target is a stop (5); a stop gapped past fills at the open (9a); one trade
+target fills whichever side NT8's fill order reaches first (5, A55); a stop gapped past fills at the open (9a); one trade
 row = one contract -- there is no quantity setting, two contracts exist only
 as the two legs of a scale-out (A18).
 """
@@ -109,7 +109,8 @@ def gap_through_stop():
     _exit([F, F, (90, 91, 88, 90)], 1, 90.0, 2)
 
 
-# 8. SPEC 5: stop 95 and target 110 both inside the bar -> STOP, at 95.
+# 8. SPEC 5 (A55): stop 95 and target 110 both inside the bar. The low is nearer
+# the open (6 vs 11), so NT8's order reaches the stop first -> STOP, at 95.
 def stop_and_target_same_bar():
     _exit([F, F, (100, 111, 94, 100)], 1, 95.0, 2)
 

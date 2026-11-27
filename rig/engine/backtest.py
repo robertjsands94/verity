@@ -650,7 +650,8 @@ def run_backtest(df, signal_fn, stop_pts, target_pts, point_value,
     1-12 describe. The stop tested at a bar is always the one fixed by earlier
     bars (SPEC 13.4), so no intrabar ordering is ever guessed.
 
-    SPEC 5 -- a bar that touches both the stop and the target is a LOSS -- is
+    SPEC 5 (A55) -- a bar that touches both the stop and the target is walked in
+    NinjaTrader 8's Standard fill order, and the side reached first fills -- is
     policy, not a parameter. There is no argument here that selects a tie
     resolution and no counterfactual run against the other side, because
     "what if the tie went the other way" is not a question this rig answers.

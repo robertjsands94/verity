@@ -1,7 +1,8 @@
 """SPEC 5 is policy, not a parameter.
 
-A bar that touches both the stop and the target is a LOSS, always. There is no
-argument that selects the other resolution, no counterfactual net, and no check
+A bar that touches both the stop and the target is resolved one way only: NT8's
+Standard fill order (A55; see test_tie_nt8.py). There is no argument that selects
+another resolution, no counterfactual net, and no check
 that gates a config on tie sensitivity. What survives is `tie_count`: a
 diagnostic saying how many exits the rule decided.
 
@@ -38,7 +39,7 @@ def test_run_backtest_has_no_tie_resolution_parameter():
     params = inspect.signature(run_backtest).parameters
     assert 'tie_resolution' not in params, (
         "run_backtest grew a tie_resolution parameter. SPEC 5 is policy: a "
-        "same-bar tie is a loss and there is no second resolution to select.")
+        "same-bar tie follows NT8's fill order and there is no second resolution to select.")
 
 
 def test_passing_a_tie_resolution_is_a_type_error(three_period_bars, point_value):

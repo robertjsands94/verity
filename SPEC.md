@@ -145,9 +145,9 @@ question SPEC 5 refuses to guess at. Instead:
 
 This is the pessimistic reading and it is unambiguous. A bar that reaches the
 breakeven trigger AND the original stop is a LOSS at the original stop, because
-the stop was still at its original level when that bar was evaluated. The same
-logic as SPEC 5: where the data cannot settle the order, the outcome is scored
-against us.
+the stop was still at its original level when that bar was evaluated. Where the data
+cannot settle the order, the outcome is scored against us. (A same-bar stop and
+target tie is the one exception: since A55 it follows NT8's fill order, SPEC 5.)
 
 **13.5 The entry bar cannot move the stop.** Stop management begins from the
 bar after entry. Since A30 the entry bar's high and low are evaluated for the
